@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  # PostgreSQL with PostGIS
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: fra-postgres
+    environment:
+      POSTGRES_DB: fra_atlas
+      POSTGRES_USER: fra_user
+      POSTGRES_PASSWORD: fra_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - fra-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fra_user -d fra_atlas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # GeoServer
+  geoserver:
+    image: kartoza/geoserver:2.21.0
+    container_name: fra-geoserver
+    environment:
+      - GEOSERVER_ADMIN_PASSWORD=geoserver
+      - GEOSERVER_ADMIN_USER=admin
+      - GEOWEBCACHE_CACHE_DIR=/opt/geoserver/data_dir/gwc
+      - GEOSERVER_DATA_DIR=/opt/geoserver/data_dir
+      - GEOSERVER_LOG_LEVEL=INFO
+      - GEOSERVER_LOG_LOCATION=/opt/geoserver/logs/geoserver.log
+      - GEOSERVER_OPTS=-Xms512m -Xmx2048m
+    volumes:
+      - geoserver_data:/opt/geoserver/data_dir
+      - geoserver_logs:/opt/geoserver/logs
+    ports:
+      - "8080:8080"
+    networks:
+      - fra-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/geoserver/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # FRA Atlas Backend
+  backend:
+    build: .
+    container_name: fra-backend
+    environment:
+      - DATABASE_URL=postgresql://fra_user:fra_password@postgres:5432/fra_atlas
+      - POSTGRES_DB=fra_atlas
+      - POSTGRES_USER=fra_user
+      - POSTGRES_PASSWORD=fra_password
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - GEOSERVER_URL=http://geoserver:8080/geoserver
+      - GEOSERVER_USER=admin
+      - GEOSERVER_PASSWORD=geoserver
+      - SECRET_KEY=your-secret-key-change-in-production
+      - ALLOWED_ORIGINS=["http://localhost:3000", "http://localhost:3001", "http://localhost:3002"]
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    ports:
+      - "8000:8000"
+    networks:
+      - fra-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      geoserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # Redis for caching (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: fra-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - fra-network
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  postgres_data:
+    driver: local
+  geoserver_data:
+    driver: local
+  geoserver_logs:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  fra-network:
+    driver: bridge

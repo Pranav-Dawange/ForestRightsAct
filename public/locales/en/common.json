@@ -1,0 +1,63 @@
+{
+  "dashboard": {
+    "title": "FRA Atlas Dashboard",
+    "claims": "Claims Processed",
+    "conflicts": "Conflicts Detected",
+    "villages": "Villages Mapped",
+    "ai_status": "AI Processing"
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "map": "Interactive Map",
+    "upload": "Upload Documents",
+    "reports": "Reports",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Logout"
+  },
+  "login": {
+    "title": "Welcome to FRA Atlas",
+    "subtitle": "Smart Land Rights Management System",
+    "email": "Email Address",
+    "password": "Password",
+    "login": "Sign In",
+    "loading": "Signing in..."
+  },
+  "map": {
+    "title": "Interactive Land Rights Map",
+    "layers": "Map Layers",
+    "villages": "Villages",
+    "claims": "Land Claims",
+    "water": "Water Sources",
+    "forest": "Forest Zones",
+    "search": "Search villages or claims..."
+  },
+  "upload": {
+    "title": "Document Upload & OCR Processing",
+    "drag_drop": "Drag and drop files here, or click to select",
+    "processing": "Processing document...",
+    "completed": "Processing completed",
+    "extracted_text": "Extracted Text"
+  },
+  "reports": {
+    "title": "Land Rights Reports",
+    "export_csv": "Export CSV",
+    "export_pdf": "Export PDF",
+    "filter": "Filter reports",
+    "search": "Search reports..."
+  },
+  "voice": {
+    "listening": "Listening...",
+    "speak": "Speak your command",
+    "not_supported": "Voice search not supported in this browser"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "retry": "Try again",
+    "close": "Close",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  }
+}
